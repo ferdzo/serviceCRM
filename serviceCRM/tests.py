@@ -402,3 +402,11 @@ class TodoAndAnalyticsTests(TestCase):
         self.assertEqual(resp.context['revenue_stats']['count_with_payment'], 1)
         self.assertContains(resp, 'Чека делови')
         self.assertContains(resp, '1500 ден')
+
+
+class StaticFilesTests(TestCase):
+    def test_admin_css_served_with_css_mime_type(self):
+        resp = self.client.get('/static/admin/css/base.css')
+        self.assertEqual(resp.status_code, 200)
+        self.assertTrue(resp['Content-Type'].startswith('text/css'), resp['Content-Type'])
+        resp.close()
