@@ -274,6 +274,26 @@ class SearchAndCustomersTests(TestCase):
         self.assertEqual(resp.context['stats']['total_revenue'], Decimal('1500'))
         self.assertEqual(resp.context['stats']['avg_repair_time'], 3.0)
 
+    def test_phone_with_slash_renders_across_views(self):
+        ticket = Insert.objects.create(
+            name='Два Броја',
+            phone='071223693/076924432',
+            device_type='LAPTOP',
+            brand='Asus',
+            description='Тест со два броја',
+            date=timezone.localdate(),
+        )
+        history_url = reverse('customer_history', kwargs={'phone': ticket.phone})
+        for url in [
+            reverse('dashboard'),
+            reverse('customer_list'),
+            f"{reverse('global_search')}?q=071223693",
+            reverse('nalog', kwargs={'ticket_id': ticket.ticket_id}),
+            history_url,
+        ]:
+            resp = self.client.get(url)
+            self.assertEqual(resp.status_code, 200, f'Failed on {url}')
+
 
 class MediaAndAttachmentSecurityTests(TestCase):
     def setUp(self):

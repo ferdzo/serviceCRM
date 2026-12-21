@@ -52,7 +52,7 @@ urlpatterns = [
     
     # Customer Directory & History
     path('customers/', view.customer_list, name='customer_list'),
-    path('customer/<str:phone>/', view.customer_history, name='customer_history'),
+    path('customer/<path:phone>/', view.customer_history, name='customer_history'),
     
     # Attachments
     path('ticket/<str:ticket_id>/upload/', view.upload_attachment, name='upload_attachment'),
