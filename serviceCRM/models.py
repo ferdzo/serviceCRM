@@ -1,5 +1,4 @@
 from django.db import models
-from django.contrib.auth.models import UserManager
 from nanoid import generate
 
 def generate_nanoid():
@@ -11,6 +10,20 @@ class Insert(models.Model):
     phone = models.CharField(max_length=20, verbose_name="Телефон")
     description = models.CharField(max_length=300, verbose_name="Опис")
     note= models.CharField(max_length=100, default=None, blank=True, null=True, verbose_name="Забелешка")
+    
+    DEVICE_TYPES = [
+        ('LAPTOP', 'Лаптоп'),
+        ('DESKTOP', 'Десктоп'),
+        ('PHONE', 'Телефон'),
+        ('TABLET', 'Таблет'),
+        ('MONITOR', 'Монитор'),
+        ('PRINTER', 'Принтер'),
+        ('TV', 'Телевизор'),
+        ('AUDIO', 'Аудио опрема'),
+        ('OTHER', 'Друго'),
+    ]
+    device_type = models.CharField(max_length=20, choices=DEVICE_TYPES, default='LAPTOP', verbose_name="Тип уред")
+    brand = models.CharField(max_length=50, blank=True, null=True, verbose_name="Бренд/Производител")
     date = models.DateField("Датум")
     done = models.BooleanField(default=False, verbose_name="Завршено")
     
@@ -34,11 +47,11 @@ class Insert(models.Model):
         if self.status == 'COMPLETED':
             self.done = True
             if not self.date_close:
-                self.date_close = timezone.now().date()
+                self.date_close = timezone.localdate()
         elif self.done:
             self.status = 'COMPLETED'
             if not self.date_close:
-                self.date_close = timezone.now().date()
+                self.date_close = timezone.localdate()
         else:
             self.done = False
             
@@ -76,3 +89,42 @@ class TicketLog(models.Model):
 
     def __str__(self):
         return f"{self.ticket.ticket_id} - {self.action} at {self.timestamp}"
+
+
+class StatusDuration(models.Model):
+    ticket = models.ForeignKey(Insert, on_delete=models.CASCADE, related_name='status_durations')
+    status = models.CharField(max_length=20, choices=Insert.STATUS_CHOICES)
+    entered_at = models.DateTimeField(auto_now_add=True)
+    exited_at = models.DateTimeField(null=True, blank=True)
+    duration_days = models.IntegerField(null=True, blank=True)
+    
+    class Meta:
+        ordering = ['entered_at']
+    
+    def __str__(self):
+        return f"{self.ticket.ticket_id} - {self.get_status_display()} ({self.duration_days or 'активно'} дена)"
+    
+    def calculate_duration(self):
+        if self.exited_at:
+            delta = self.exited_at - self.entered_at
+            return delta.days
+        return None
+    
+    def save(self, *args, **kwargs):
+        if self.exited_at:
+            self.duration_days = self.calculate_duration()
+        super().save(*args, **kwargs)
+
+
+class TicketAttachment(models.Model):
+    ticket = models.ForeignKey(Insert, on_delete=models.CASCADE, related_name='attachments')
+    image = models.ImageField(upload_to='ticket_attachments/%Y/%m/', verbose_name="Слика")
+    caption = models.CharField(max_length=200, blank=True, verbose_name="Опис")
+    uploaded_at = models.DateTimeField(auto_now_add=True)
+    uploaded_by = models.ForeignKey('auth.User', on_delete=models.SET_NULL, null=True, blank=True)
+
+    class Meta:
+        ordering = ['-uploaded_at']
+
+    def __str__(self):
+        return f"{self.ticket.ticket_id} - {self.caption or 'Слика'}"

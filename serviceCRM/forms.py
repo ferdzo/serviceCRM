@@ -13,10 +13,12 @@ class TimeInput(forms.TimeInput):
 class InputForm(forms.ModelForm):
     class Meta:
         model = Insert
-        fields = ["name", "phone", "date", "description", "note"]
+        fields = ["name", "phone", "device_type", "brand", "date", "description", "note"]
         labels = {
             'name': "Име",
-            'phone': "Телефон", 
+            'phone': "Телефон",
+            'device_type': "Тип уред",
+            'brand': "Бренд/Производител",
             'date': "Датум на прием",
             'description': "Опис на проблем",
             'note': "Забелешка"
@@ -24,6 +26,7 @@ class InputForm(forms.ModelForm):
         widgets = {
             'date': DateInput(format='%Y-%m-%d'),
             'description': forms.Textarea(attrs={'rows': 3}),
+            'brand': forms.TextInput(attrs={'placeholder': 'пр. Dell, HP, Samsung, Apple...'}),
         }
 
 class CloseForm(forms.ModelForm):
@@ -36,7 +39,7 @@ class CloseForm(forms.ModelForm):
         }
         widgets = {
             'repair': forms.Textarea(attrs={'rows': 4}),
-            'plateno': forms.TextInput(attrs={'placeholder': 'пр. 1500 МКД'})
+            'plateno': forms.TextInput(attrs={'placeholder': 'пр. 1500', 'inputmode': 'decimal'})
         }
 
 class TodoForm(forms.ModelForm):
@@ -68,17 +71,3 @@ class TodoForm(forms.ModelForm):
             'scheduled_date': 'Датум',
             'scheduled_time': 'Време'
         }
-
-# class EditForm(forms.ModelForm):
-
-#     class Meta:
-#         model = Insert
-#         fields = {"name", "phone", "description", "done"}
-#         labels = {'name': "Name", 'phone': "Phone", 'description': "Description", 'done': "Done"}
-#         widgets = {
-#             'name': forms.TextInput(attrs={'class': 'form-control'}),
-#             'phone': forms.TextInput(attrs={'class': 'form-control'}),
-#             'description': forms.Textarea(attrs={'class': 'form-control'})
-#         }
-
-#     field_order = ["name", "phone", "description", "done"]

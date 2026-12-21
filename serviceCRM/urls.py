@@ -16,6 +16,8 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path
+from django.conf import settings
+from django.conf.urls.static import static
 import serviceCRM.views as view
 
 urlpatterns = [
@@ -26,6 +28,8 @@ urlpatterns = [
     path("logout/", view.logout_view, name="logout"),
     path("track/", view.track_ticket, name="track_ticket"),
     path("ticket/<str:ticket_id>/", view.Nalog, name="nalog"),
+    path("ticket/<str:ticket_id>/status/", view.quick_update_status, name="quick_update_status"),
+    path("search/", view.global_search, name="global_search"),
     
     # Secure public links
     path("print/label/<str:ticket_id>/", view.print_label, name="print_label"),
@@ -45,4 +49,19 @@ urlpatterns = [
     path('todo/toggle/<int:pk>/', view.todo_toggle, name='todo_toggle'),
     path('todo/edit/<int:pk>/', view.todo_edit, name='todo_edit'),
     path('todo/delete/<int:pk>/', view.todo_delete, name='todo_delete'),
+    
+    # Customer Directory & History
+    path('customers/', view.customer_list, name='customer_list'),
+    path('customer/<str:phone>/', view.customer_history, name='customer_history'),
+    
+    # Attachments
+    path('ticket/<str:ticket_id>/upload/', view.upload_attachment, name='upload_attachment'),
+    path('attachment/<int:pk>/delete/', view.delete_attachment, name='delete_attachment'),
+    
+    # Analytics Dashboard
+    path('analytics/', view.analytics_dashboard, name='analytics'),
 ]
+
+# Serve media files in development
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+{% block title %}Пребарување{% if q %}: {{ q }}{% endif %}{% endblock %}
+{% block content %}
+<div class="max-w-7xl mx-auto">
+    <div class="bg-white shadow sm:rounded-lg mb-6">
+        <div class="px-4 py-5 sm:p-6">
+            <h2 class="text-2xl font-bold text-gray-900 mb-4">Пребарај налози и клиенти</h2>
+            <form method="get" action="{% url 'global_search' %}" class="flex flex-col sm:flex-row gap-3">
+                <input
+                    type="search"
+                    name="q"
+                    value="{{ q }}"
+                    placeholder="Внесете број на налог (#ID или код), име, телефон, бренд или опис..."
+                    autofocus
+                    class="flex-1 rounded-md border-gray-300 shadow-sm focus:border-gray-900 focus:ring-gray-900"
+                >
+                <button type="submit" class="inline-flex justify-center items-center px-5 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-gray-900 hover:bg-gray-800">
+                    Пребарај
+                </button>
+            </form>
+            <p class="mt-2 text-xs text-gray-500">
+                Совет: Внесете точен код на налог или <code>#број</code> за директно отворање на налогот и клиентот.
+            </p>
+        </div>
+    </div>
+
+    {% if q %}
+    <!-- Matched Customers -->
+    <div class="mb-6">
+        <h3 class="text-lg font-semibold text-gray-900 mb-3">Клиенти ({{ customers|length }})</h3>
+        {% if customers %}
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {% for customer in customers %}
+            <div class="bg-white shadow rounded-lg p-4 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <h4 class="text-base font-bold text-gray-900">{{ customer.name }}</h4>
+                            {% if customer.phone %}
+                            <a href="tel:{{ customer.phone }}" class="text-sm text-blue-600 hover:text-blue-800">{{ customer.phone }}</a>
+                            {% endif %}
+                        </div>
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
+                            {{ customer.total_tickets }} налози
+                        </span>
+                    </div>
+                    <div class="mt-2 text-xs text-gray-500 flex flex-wrap gap-3">
+                        <span>Активни: <strong class="text-gray-900">{{ customer.active_tickets }}</strong></span>
+                        <span>Последен: <strong class="text-gray-900">{{ customer.last_date|date:"d/m/y" }}</strong></span>
+                    </div>
+                </div>
+                <div class="mt-4 flex flex-wrap gap-2">
+                    {% if customer.phone %}
+                    <a href="{% url 'customer_history' phone=customer.phone %}" class="inline-flex items-center px-3 py-1.5 rounded-md text-xs font-medium bg-indigo-50 text-indigo-700 hover:bg-indigo-100">
+                        Историја
+                    </a>
+                    <a href="{% url 'insert' %}?name={{ customer.name|urlencode }}&phone={{ customer.phone|urlencode }}" class="inline-flex items-center px-3 py-1.5 rounded-md text-xs font-medium bg-gray-100 text-gray-700 hover:bg-gray-200">
+                        + Нов налог
+                    </a>
+                    {% endif %}
+                    <a href="{% url 'nalog' ticket_id=customer.latest_ticket_id %}" class="inline-flex items-center px-3 py-1.5 rounded-md text-xs font-medium bg-gray-100 text-gray-700 hover:bg-gray-200">
+                        Последен налог
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="bg-white shadow rounded-lg p-6 text-center text-sm text-gray-500">
+            Нема пронајдени клиенти за „{{ q }}“.
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Matched Tickets -->
+    <div class="bg-white shadow overflow-hidden sm:rounded-lg">
+        <div class="px-4 py-4 border-b border-gray-200 sm:px-6 flex justify-between items-center">
+            <h3 class="text-lg font-semibold text-gray-900">Налози ({{ tickets|length }})</h3>
+        </div>
+        {% if tickets %}
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Налог</th>
+                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Клиент</th>
+                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Уред</th>
+                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Опис</th>
+                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Статус</th>
+                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Датум</th>
+                        <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Акции</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                    {% for ticket in tickets %}
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-4 py-3 whitespace-nowrap text-sm font-mono font-medium">
+                            <a href="{% url 'nalog' ticket_id=ticket.ticket_id %}" class="text-indigo-600 hover:text-indigo-900">
+                                #{{ ticket.id }} <span class="text-xs text-gray-500">({{ ticket.ticket_id }})</span>
+                            </a>
+                        </td>
+                        <td class="px-4 py-3 whitespace-nowrap text-sm">
+                            {% if ticket.phone %}
+                            <a href="{% url 'customer_history' phone=ticket.phone %}" class="font-medium text-gray-900 hover:text-indigo-600">{{ ticket.name }}</a>
+                            <div class="text-xs text-gray-500">{{ ticket.phone }}</div>
+                            {% else %}
+                            <span class="font-medium text-gray-900">{{ ticket.name }}</span>
+                            {% endif %}
+                        </td>
+                        <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700">
+                            {{ ticket.get_device_type_display }}{% if ticket.brand %} <span class="text-gray-500">{{ ticket.brand }}</span>{% endif %}
+                        </td>
+                        <td class="px-4 py-3 text-sm text-gray-600 max-w-xs truncate">{{ ticket.description }}</td>
+                        <td class="px-4 py-3 whitespace-nowrap">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
+                                {% if ticket.status == 'READY' %}bg-green-100 text-green-800
+                                {% elif ticket.status == 'COMPLETED' %}bg-emerald-100 text-emerald-800
+                                {% elif ticket.status == 'WAITING_PARTS' %}bg-orange-100 text-orange-800
+                                {% elif ticket.status == 'DIAGNOSING' %}bg-blue-100 text-blue-800
+                                {% else %}bg-yellow-100 text-yellow-800{% endif %}">
+                                {{ ticket.get_status_display }}
+                            </span>
+                        </td>
+                        <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-500">{{ ticket.date|date:"d/m/y" }}</td>
+                        <td class="px-4 py-3 whitespace-nowrap text-right text-sm font-medium space-x-2">
+                            <a href="{% url 'nalog' ticket_id=ticket.ticket_id %}" class="text-indigo-600 hover:text-indigo-900">Види</a>
+                            <a href="{% url 'update' ticket_id=ticket.ticket_id %}" class="text-gray-600 hover:text-gray-900">Уреди</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="p-8 text-center text-sm text-gray-500">
+            Нема пронајдени налози за „{{ q }}“.
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -5,19 +5,27 @@
 {% block content %}
     <div class="mb-6 bg-white shadow sm:rounded-lg">
         <div class="px-4 py-5 sm:p-6">
-            <h3 class="text-lg leading-6 font-medium text-gray-900 mb-4">Пребарување Архива</h3>
-            <form method="get" class="space-y-4 md:space-y-0 md:grid md:grid-cols-12 md:gap-6 items-end">
-                <div class="md:col-span-3">
-                    {{ filter.form.start_date|as_crispy_field }}
-                </div>
-                <div class="md:col-span-3">
-                    {{ filter.form.end_date|as_crispy_field }}
-                </div>
-                <div class="md:col-span-4">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg leading-6 font-medium text-gray-900">Пребарување Архива</h3>
+                {% if has_filters %}
+                <a href="{% url 'done' %}" class="text-sm font-medium text-indigo-600 hover:text-indigo-800">Ресетирај филтри</a>
+                {% endif %}
+            </div>
+            <form method="get" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4 items-end">
+                <div class="lg:col-span-3">
                     {{ filter.form.search|as_crispy_field }}
                 </div>
-                <div class="md:col-span-2">
-                    <button type="submit" class="w-full inline-flex justify-center items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-gray-900 hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500">
+                <div class="lg:col-span-2">
+                    {{ filter.form.device_type|as_crispy_field }}
+                </div>
+                <div class="lg:col-span-2">
+                    {{ filter.form.start_date|as_crispy_field }}
+                </div>
+                <div class="lg:col-span-2">
+                    {{ filter.form.end_date|as_crispy_field }}
+                </div>
+                <div class="lg:col-span-3">
+                    <button type="submit" class="w-full inline-flex justify-center items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-gray-900 hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 mb-3">
                         Филтрирај
                     </button>
                 </div>
@@ -28,4 +36,4 @@
     <div class="bg-white shadow overflow-hidden sm:rounded-lg">
         {% render_table table %}
     </div>
-{%endblock%}
+{% endblock %}
