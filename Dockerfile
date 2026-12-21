@@ -21,14 +21,13 @@ FROM python:3.13-alpine
 
 WORKDIR /app
 
-RUN apk add --no-cache postgresql-client
-
 COPY --from=builder /app/.venv /app/.venv
 COPY --from=builder /app/serviceCRM/ /app/serviceCRM/
 COPY --from=builder /app/manage.py /app/
 COPY --from=builder /app/staticfiles/ /app/staticfiles/
 
 RUN adduser -D -u 1000 appuser && \
+    mkdir -p /app/data /app/media && \
     chown -R appuser:appuser /app
 
 USER appuser

@@ -38,7 +38,7 @@ class Insert(models.Model):
     
     date_close = models.DateField("Датум затворање", null=True, blank=True)
     repair = models.CharField(default=None, blank=True, null=True,max_length=300, verbose_name="Поправка")
-    plateno = models.CharField(max_length=10, default=None, blank=True, null=True, verbose_name="Плаќање/Рег.")
+    plateno = models.CharField(max_length=50, default=None, blank=True, null=True, verbose_name="Плаќање/Рег.")
 
     def save(self, *args, **kwargs):
         from django.utils import timezone

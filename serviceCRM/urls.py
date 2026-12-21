@@ -16,8 +16,6 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path
-from django.conf import settings
-from django.conf.urls.static import static
 import serviceCRM.views as view
 
 urlpatterns = [
@@ -31,7 +29,7 @@ urlpatterns = [
     path("ticket/<str:ticket_id>/status/", view.quick_update_status, name="quick_update_status"),
     path("search/", view.global_search, name="global_search"),
     
-    # Secure public links
+    # Staff printable ticket documents
     path("print/label/<str:ticket_id>/", view.print_label, name="print_label"),
     path("print/receipt/<str:ticket_id>/", view.print_receipt, name="print_receipt"),
     
@@ -42,7 +40,6 @@ urlpatterns = [
     
     path("done/", view.Done.as_view(), name="done"),
     path("done/<str:ticket_id>/", view.Done.done_by_id, name="done_detail"),
-    path("datatable/", view.DatatableView.as_view(), name="datatable"),
 
     # Todo List
     path('todo/', view.todo_list, name='todo_list'),
@@ -61,7 +58,3 @@ urlpatterns = [
     # Analytics Dashboard
     path('analytics/', view.analytics_dashboard, name='analytics'),
 ]
-
-# Serve media files in development
-if settings.DEBUG:
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
