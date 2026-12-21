@@ -5,6 +5,7 @@ from pathlib import Path
 import tempfile
 
 from PIL import Image
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
@@ -37,7 +38,16 @@ class UtilsTests(TestCase):
         self.assertIsNone(parse_payment_amount(None))
 
 
-class AuthAndPublicTrackingTests(TestCase):
+@override_settings(
+    SECURE_SSL_REDIRECT=False,
+    SESSION_COOKIE_SECURE=False,
+    CSRF_COOKIE_SECURE=False,
+)
+class CRMTestCase(TestCase):
+    pass
+
+
+class AuthAndPublicTrackingTests(CRMTestCase):
     def setUp(self):
         self.user = get_user_model().objects.create_user(username='staff', password='secret')
         self.ticket = Insert.objects.create(
@@ -81,7 +91,7 @@ class AuthAndPublicTrackingTests(TestCase):
         self.assertFalse(post_resp.wsgi_request.user.is_authenticated)
 
 
-class TicketLifecycleTests(TestCase):
+class TicketLifecycleTests(CRMTestCase):
     def setUp(self):
         self.user = get_user_model().objects.create_user(username='staff', password='secret')
         self.client.force_login(self.user)
@@ -217,7 +227,7 @@ class TicketLifecycleTests(TestCase):
         self.assertContains(done_resp, '900')
 
 
-class SearchAndCustomersTests(TestCase):
+class SearchAndCustomersTests(CRMTestCase):
     def setUp(self):
         self.user = get_user_model().objects.create_user(username='staff', password='secret')
         self.client.force_login(self.user)
@@ -274,8 +284,28 @@ class SearchAndCustomersTests(TestCase):
         self.assertEqual(resp.context['stats']['total_revenue'], Decimal('1500'))
         self.assertEqual(resp.context['stats']['avg_repair_time'], 3.0)
 
+    def test_phone_with_slash_renders_across_views(self):
+        ticket = Insert.objects.create(
+            name='Два Броја',
+            phone='071223693/076924432',
+            device_type='LAPTOP',
+            brand='Asus',
+            description='Тест со два броја',
+            date=timezone.localdate(),
+        )
+        history_url = reverse('customer_history', kwargs={'phone': ticket.phone})
+        for url in [
+            reverse('dashboard'),
+            reverse('customer_list'),
+            f"{reverse('global_search')}?q=071223693",
+            reverse('nalog', kwargs={'ticket_id': ticket.ticket_id}),
+            history_url,
+        ]:
+            resp = self.client.get(url)
+            self.assertEqual(resp.status_code, 200, f'Failed on {url}')
 
-class MediaAndAttachmentSecurityTests(TestCase):
+
+class MediaAndAttachmentSecurityTests(CRMTestCase):
     def setUp(self):
         self.user = get_user_model().objects.create_user(username='staff', password='secret')
         self.tmp_dir = tempfile.TemporaryDirectory()
@@ -345,7 +375,7 @@ class MediaAndAttachmentSecurityTests(TestCase):
             self.assertFalse(att_path.exists())
 
 
-class TodoAndAnalyticsTests(TestCase):
+class TodoAndAnalyticsTests(CRMTestCase):
     def setUp(self):
         self.user = get_user_model().objects.create_user(username='staff', password='secret')
         self.client.force_login(self.user)
@@ -404,9 +434,60 @@ class TodoAndAnalyticsTests(TestCase):
         self.assertContains(resp, '1500 ден')
 
 
-class StaticFilesTests(TestCase):
+class StaticFilesTests(CRMTestCase):
     def test_admin_css_served_with_css_mime_type(self):
         resp = self.client.get('/static/admin/css/base.css')
         self.assertEqual(resp.status_code, 200)
         self.assertTrue(resp['Content-Type'].startswith('text/css'), resp['Content-Type'])
         resp.close()
+
+
+class SecurityAndRegressionTests(CRMTestCase):
+    def test_done_detail_requires_login_and_returns_plain_text(self):
+        ticket = Insert.objects.create(
+            name='<script>alert(1)</script>',
+            phone='070444555',
+            device_type='LAPTOP',
+            description='XSS тест',
+            date=timezone.localdate(),
+            done=True,
+        )
+        url = reverse('done_detail', kwargs={'ticket_id': ticket.ticket_id})
+        anon_resp = self.client.get(url)
+        self.assertEqual(anon_resp.status_code, 302)
+
+        user = get_user_model().objects.create_user(username='staff_xss', password='secret')
+        self.client.force_login(user)
+        resp = self.client.get(url)
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(resp['Content-Type'], 'text/plain; charset=utf-8')
+        self.assertContains(resp, '<script>alert(1)</script>')
+
+    def test_close_ticket_accepts_formatted_plateno_over_10_chars(self):
+        user = get_user_model().objects.create_user(username='staff_pay', password='secret')
+        self.client.force_login(user)
+        ticket = Insert.objects.create(
+            name='Плаќање Тест',
+            phone='070666777',
+            device_type='PHONE',
+            description='Дисплеј',
+            date=timezone.localdate(),
+        )
+        resp = self.client.post(reverse('close_ticket', kwargs={'ticket_id': ticket.ticket_id}), {
+            'repair': 'Замена на екран',
+            'plateno': '1,500.50 ден',
+        })
+        self.assertRedirects(resp, reverse('nalog', kwargs={'ticket_id': ticket.ticket_id}))
+        ticket.refresh_from_db()
+        self.assertEqual(ticket.plateno, '1,500.50 ден')
+        self.assertEqual(parse_payment_amount(ticket.plateno), Decimal('1500.50'))
+
+
+class ProductionSecuritySettingsTests(TestCase):
+    def test_production_defaults_when_debug_false(self):
+        self.assertFalse(settings.DEBUG)
+        self.assertTrue(settings.SECURE_SSL_REDIRECT)
+        self.assertTrue(settings.SESSION_COOKIE_SECURE)
+        self.assertTrue(settings.CSRF_COOKIE_SECURE)
+        self.assertGreaterEqual(settings.SECURE_HSTS_SECONDS, 31536000)
+        self.assertNotEqual(settings.ALLOWED_HOSTS, ['*'])

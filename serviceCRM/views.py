@@ -3,7 +3,6 @@ from datetime import timedelta
 from decimal import Decimal
 
 from PIL import Image, UnidentifiedImageError
-from datatableview.views import DatatableView
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import logout
@@ -243,7 +242,8 @@ class Done(LoginRequiredMixin, SingleTableMixin, FilterView):
         return HttpResponse(
             f"Report ID: {ticket_id} \nName: {req.name} \nPhone: {req.phone} \n"
             f"Description: {req.description} \n Note:{req.note} \nDate: {req.date} \n"
-            f"Done: {req.done} \nRepair: {req.repair} \n Plateno: {req.plateno} \n"
+            f"Done: {req.done} \nRepair: {req.repair} \n Plateno: {req.plateno} \n",
+            content_type="text/plain; charset=utf-8",
         )
 
 
@@ -261,11 +261,6 @@ class Delete(generic.View):
         req.delete()
         messages.success(request, f'Налогот #{internal_id} е избришан.')
         return redirect('dashboard')
-
-
-class DatatableView(LoginRequiredMixin, DatatableView):
-    model = Insert
-    template_name = 'serviceCRM/Insert_list.html'
 
 
 def track_ticket(request):
