@@ -1,107 +1,244 @@
 {% extends 'base.html' %}
 {% load static %}
+{% block title %}Налог #{{ data.id }} ({{ data.ticket_id }}){% endblock %}
 {% block content %}
-<div class="max-w-2xl mx-auto bg-white shadow overflow-hidden sm:rounded-lg">
-    <div class="px-4 py-5 sm:px-6 flex flex-col sm:flex-row justify-between items-center space-y-4 sm:space-y-0">
-        <div class="text-center sm:text-left">
-            <h3 class="text-lg leading-6 font-bold text-black">Сервисен Налог #{{ data.ticket_id }}</h3>
-            <p class="mt-1 max-w-2xl text-sm font-medium text-black">Креиран на {{ data.date|date:"d/m/y" }} (Интерен ID: {{ data.id }})</p>
+<div class="max-w-3xl mx-auto bg-white shadow overflow-hidden sm:rounded-lg">
+    <div class="px-4 py-5 sm:px-6 flex flex-col gap-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+                <h3 class="text-xl leading-6 font-bold text-gray-900">Сервисен Налог #{{ data.id }}</h3>
+                <p class="mt-1 text-sm text-gray-600">
+                    Реф: <span class="font-mono font-semibold text-gray-900">{{ data.ticket_id }}</span> · Креиран на {{ data.date|date:"d/m/y" }}
+                </p>
+            </div>
+            <div>
+                <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-semibold
+                    {% if data.status == 'READY' %}bg-green-100 text-green-800
+                    {% elif data.status == 'COMPLETED' %}bg-emerald-100 text-emerald-800
+                    {% elif data.status == 'WAITING_PARTS' %}bg-orange-100 text-orange-800
+                    {% elif data.status == 'DIAGNOSING' %}bg-blue-100 text-blue-800
+                    {% else %}bg-yellow-100 text-yellow-800{% endif %}">
+                    {{ data.get_status_display }}
+                </span>
+            </div>
         </div>
-        <div class="flex space-x-3">
-            <a href="{% url 'print_label' data.ticket_id %}" target="_blank" class="inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-black bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500">
-                <svg xmlns="http://www.w3.org/2000/svg" class="-ml-1 mr-2 h-5 w-5 text-black" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+
+        <!-- Primary Action Bar -->
+        <div class="flex flex-wrap gap-2">
+            <a href="{% url 'update' data.ticket_id %}" class="inline-flex items-center px-3.5 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-800 bg-white hover:bg-gray-50">
+                <svg xmlns="http://www.w3.org/2000/svg" class="-ml-0.5 mr-1.5 h-4 w-4 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                </svg>
+                Уреди
+            </a>
+            {% if not data.done %}
+            <a href="{% url 'close_ticket' data.ticket_id %}" class="inline-flex items-center px-3.5 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-green-600 hover:bg-green-700">
+                <svg xmlns="http://www.w3.org/2000/svg" class="-ml-0.5 mr-1.5 h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                </svg>
+                Затвори
+            </a>
+            {% endif %}
+            <a href="{% url 'print_label' data.ticket_id %}" target="_blank" class="inline-flex items-center px-3.5 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-800 bg-white hover:bg-gray-50">
+                <svg xmlns="http://www.w3.org/2000/svg" class="-ml-0.5 mr-1.5 h-4 w-4 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
                 </svg>
-                Печати Налепница
+                Налепница
             </a>
-            <a href="{% url 'print_receipt' data.ticket_id %}" target="_blank" class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-black hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500">
-                <svg xmlns="http://www.w3.org/2000/svg" class="-ml-1 mr-2 h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <a href="{% url 'print_receipt' data.ticket_id %}" target="_blank" class="inline-flex items-center px-3.5 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-gray-900 hover:bg-gray-800">
+                <svg xmlns="http://www.w3.org/2000/svg" class="-ml-0.5 mr-1.5 h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
                 </svg>
-                Печати Потврда
+                Потврда
             </a>
+            <a href="{% url 'upload_attachment' data.ticket_id %}" class="inline-flex items-center px-3.5 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-800 bg-white hover:bg-gray-50">
+                <svg xmlns="http://www.w3.org/2000/svg" class="-ml-0.5 mr-1.5 h-4 w-4 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                Слики
+            </a>
+            <button
+                type="button"
+                id="copyTrackLinkBtn"
+                data-url="{{ request.scheme }}://{{ request.get_host }}{% url 'track_ticket' %}?ticket_id={{ data.ticket_id }}"
+                onclick="copyTrackingLink(this)"
+                class="inline-flex items-center px-3.5 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-800 bg-white hover:bg-gray-50"
+            >
+                <svg xmlns="http://www.w3.org/2000/svg" class="-ml-0.5 mr-1.5 h-4 w-4 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                </svg>
+                <span id="copyTrackLinkText">Копирај линк</span>
+            </button>
         </div>
+
+        <!-- Quick Status Switcher -->
+        <form method="post" action="{% url 'quick_update_status' data.ticket_id %}" class="flex flex-wrap items-center gap-2 pt-3 border-t border-gray-100">
+            {% csrf_token %}
+            <label for="quick_status" class="text-sm font-medium text-gray-700">Брза промена на статус:</label>
+            <select id="quick_status" name="status" class="rounded-md border-gray-300 text-sm shadow-sm focus:border-gray-900 focus:ring-gray-900">
+                {% for value, label in status_choices %}
+                <option value="{{ value }}" {% if data.status == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="inline-flex items-center px-3 py-1.5 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700">
+                Зачувај
+            </button>
+        </form>
     </div>
+
     <div class="border-t border-gray-200">
         <dl>
-            <div class="bg-white px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
-                <dt class="text-sm font-bold text-black">Име на клиент</dt>
-                <dd class="mt-1 text-sm font-bold text-black sm:mt-0 sm:col-span-2">{{ data.name }}</dd>
+            <div class="bg-white px-4 py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                <dt class="text-sm font-medium text-gray-500">Име на клиент</dt>
+                <dd class="mt-1 text-sm font-semibold text-gray-900 sm:mt-0 sm:col-span-2 flex flex-wrap items-center gap-3">
+                    <span>{{ data.name }}</span>
+                    {% if data.phone %}
+                    <a href="{% url 'customer_history' phone=data.phone %}" class="text-xs font-medium text-indigo-600 hover:text-indigo-800">
+                        Историја на клиент &rarr;
+                    </a>
+                    {% endif %}
+                </dd>
             </div>
-            <div class="bg-white px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6 border-t border-gray-200">
-                <dt class="text-sm font-bold text-black">Телефонски број</dt>
-                <dd class="mt-1 text-sm font-bold text-black sm:mt-0 sm:col-span-2">{{ data.phone }}</dd>
+            <div class="bg-gray-50 px-4 py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6 border-t border-gray-200">
+                <dt class="text-sm font-medium text-gray-500">Телефонски број</dt>
+                <dd class="mt-1 text-sm font-semibold text-gray-900 sm:mt-0 sm:col-span-2">
+                    {% if data.phone %}
+                    <a href="tel:{{ data.phone }}" class="text-blue-600 hover:text-blue-800">{{ data.phone }}</a>
+                    {% else %}
+                    -
+                    {% endif %}
+                </dd>
             </div>
-            <div class="bg-white px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6 border-t border-gray-200">
-                <dt class="text-sm font-bold text-black">Опис на дефект</dt>
-                <dd class="mt-1 text-sm font-bold text-black sm:mt-0 sm:col-span-2">{{ data.description }}</dd>
+            <div class="bg-white px-4 py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6 border-t border-gray-200">
+                <dt class="text-sm font-medium text-gray-500">Тип уред</dt>
+                <dd class="mt-1 text-sm font-semibold text-gray-900 sm:mt-0 sm:col-span-2">
+                    {{ data.get_device_type_display }}
+                    {% if data.brand %}
+                        <span class="ml-1 text-gray-600 font-normal">({{ data.brand }})</span>
+                    {% endif %}
+                </dd>
             </div>
-            <div class="bg-white px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6 border-t border-gray-200">
-                <dt class="text-sm font-bold text-black">Статус</dt>
-                <dd class="mt-1 text-sm font-bold text-black sm:mt-0 sm:col-span-2">{{ data.get_status_display }}</dd>
+            <div class="bg-gray-50 px-4 py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6 border-t border-gray-200">
+                <dt class="text-sm font-medium text-gray-500">Опис на дефект</dt>
+                <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{{ data.description }}</dd>
             </div>
             {% if data.note %}
-            <div class="bg-white px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6 border-t border-gray-200">
-                <dt class="text-sm font-bold text-black">Интерна забелешка</dt>
-                <dd class="mt-1 text-sm font-bold text-black sm:mt-0 sm:col-span-2">{{ data.note }}</dd>
+            <div class="bg-white px-4 py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6 border-t border-gray-200">
+                <dt class="text-sm font-medium text-gray-500">Интерна забелешка</dt>
+                <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{{ data.note }}</dd>
             </div>
             {% endif %}
             {% if data.done %}
-            <div class="bg-white px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
-                <dt class="text-sm font-medium text-gray-500">Детали за поправка</dt>
-                <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{{ data.repair }}</dd>
+            <div class="bg-green-50 px-4 py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6 border-t border-green-100">
+                <dt class="text-sm font-medium text-green-900">Детали за поправка</dt>
+                <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{{ data.repair|default:"-" }}</dd>
             </div>
-            <div class="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
-                <dt class="text-sm font-medium text-gray-500">Плаќање/Регистарски број</dt>
-                <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{{ data.plateno }}</dd>
+            <div class="bg-white px-4 py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6 border-t border-gray-200">
+                <dt class="text-sm font-medium text-gray-500">Наплатено</dt>
+                <dd class="mt-1 text-sm font-semibold text-gray-900 sm:mt-0 sm:col-span-2">{{ data.plateno|default:"-" }}</dd>
             </div>
-            <div class="bg-white px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+            <div class="bg-gray-50 px-4 py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6 border-t border-gray-200">
                 <dt class="text-sm font-medium text-gray-500">Датум на затворање</dt>
                 <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{{ data.date_close|date:"d/m/y" }}</dd>
             </div>
             {% endif %}
         </dl>
     </div>
-    
+
+    <!-- Attachments -->
+    {% if data.attachments.exists %}
+    <div class="bg-white px-4 py-5 sm:px-6 border-t border-gray-200">
+        <h4 class="text-md leading-6 font-medium text-gray-900 mb-4">Прикачени слики</h4>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+            {% for attachment in data.attachments.all %}
+            <div class="relative group">
+                <a href="{{ attachment.image.url }}" target="_blank" class="block">
+                    <img src="{{ attachment.image.url }}" alt="{{ attachment.caption }}" class="w-full h-32 object-cover rounded-lg shadow-sm">
+                    {% if attachment.caption %}
+                    <p class="mt-1 text-xs text-gray-600 truncate">{{ attachment.caption }}</p>
+                    {% endif %}
+                    <p class="text-xs text-gray-400">{{ attachment.uploaded_at|date:"d.m.Y H:i" }}</p>
+                </a>
+                <form method="post" action="{% url 'delete_attachment' pk=attachment.pk %}" onsubmit="return confirm('Дали сте сигурни дека сакате да ја избришете оваа слика?')" class="absolute top-2 right-2">
+                    {% csrf_token %}
+                    <button type="submit" aria-label="Избриши слика" class="bg-red-500 hover:bg-red-600 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </form>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
     <!-- Ticket History -->
     <div class="bg-gray-50 px-4 py-5 sm:px-6 border-t border-gray-200">
-                <h4 class="text-md leading-6 font-medium text-gray-900 mb-4">Историја на активности</h4>
-                <div class="flow-root">
-                    <ul role="list" class="-mb-8">
-                        {% for log in data.logs.all %}
-                        <li>
-                            <div class="relative pb-8">
-                                {% if not forloop.last %}
-                                <span class="absolute top-4 left-4 -ml-px h-full w-0.5 bg-gray-200" aria-hidden="true"></span>
-                                {% endif %}
-                                <div class="relative flex space-x-3">
-                                    <div>
-                                        <span class="h-8 w-8 rounded-full bg-gray-500 flex items-center justify-center ring-8 ring-white">
-                                            <svg class="h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-                                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd" />
-                                            </svg>
-                                        </span>
-                                    </div>
-                                    <div class="min-w-0 flex-1 pt-1.5 flex justify-between space-x-4">
-                                        <div>
-                                            <p class="text-sm text-gray-500">{{ log.details }} <span class="font-medium text-gray-900">({{ log.action }})</span></p>
-                                        </div>
-                                        <div class="text-right text-sm whitespace-nowrap text-gray-500">
-                                            <time datetime="{{ log.timestamp|date:'Y-m-d H:i' }}">{{ log.timestamp|date:"M d, H:i" }}</time>
-                                        </div>
-                                    </div>
+        <h4 class="text-md leading-6 font-medium text-gray-900 mb-4">Историја на активности</h4>
+        <div class="flow-root">
+            <ul role="list" class="-mb-8">
+                {% for log in data.logs.all %}
+                <li>
+                    <div class="relative pb-8">
+                        {% if not forloop.last %}
+                        <span class="absolute top-4 left-4 -ml-px h-full w-0.5 bg-gray-200" aria-hidden="true"></span>
+                        {% endif %}
+                        <div class="relative flex space-x-3">
+                            <div>
+                                <span class="h-8 w-8 rounded-full bg-gray-500 flex items-center justify-center ring-8 ring-white">
+                                    <svg class="h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd" />
+                                    </svg>
+                                </span>
+                            </div>
+                            <div class="min-w-0 flex-1 pt-1.5 flex justify-between space-x-4">
+                                <div>
+                                    <p class="text-sm text-gray-500">{{ log.details }} <span class="font-medium text-gray-900">({{ log.action }})</span></p>
+                                </div>
+                                <div class="text-right text-sm whitespace-nowrap text-gray-500">
+                                    <time datetime="{{ log.timestamp|date:'Y-m-d H:i' }}">{{ log.timestamp|date:"d.m.Y H:i" }}</time>
                                 </div>
                             </div>
-                        </li>
-                        {% empty %}
-                        <li class="text-sm text-gray-500">Нема историја.</li>
-                        {% endfor %}
-                    </ul>
-                </div>
-            </div>
-    
-    <div class="px-4 py-3 bg-white border-t border-gray-200 text-right sm:px-6">
-        <a href="{% url 'dashboard' %}" class="text-indigo-600 hover:text-indigo-900">Назад кон листа</a>
+                        </div>
+                    </div>
+                </li>
+                {% empty %}
+                <li class="text-sm text-gray-500">Нема историја.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+
+    <div class="px-4 py-3 bg-white border-t border-gray-200 flex justify-between items-center sm:px-6">
+        {% if data.done %}
+        <a href="{% url 'done' %}" class="text-indigo-600 hover:text-indigo-900 text-sm font-medium">&larr; Назад кон архива</a>
+        {% else %}
+        <a href="{% url 'dashboard' %}" class="text-indigo-600 hover:text-indigo-900 text-sm font-medium">&larr; Назад кон листа</a>
+        {% endif %}
+        {% if data.phone %}
+        <a href="{% url 'insert' %}?name={{ data.name|urlencode }}&phone={{ data.phone|urlencode }}" class="text-sm font-medium text-gray-600 hover:text-gray-900">
+            + Нов налог за овој клиент
+        </a>
+        {% endif %}
     </div>
 </div>
+
+<script>
+function copyTrackingLink(btn) {
+    const url = btn.getAttribute('data-url');
+    const label = document.getElementById('copyTrackLinkText');
+    const setCopied = () => {
+        label.textContent = 'Копирано!';
+        setTimeout(() => { label.textContent = 'Копирај линк'; }, 2000);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(setCopied).catch(() => {
+            window.prompt('Копирајте го линкот:', url);
+        });
+    } else {
+        window.prompt('Копирајте го линкот:', url);
+    }
+}
+</script>
 {% endblock %}

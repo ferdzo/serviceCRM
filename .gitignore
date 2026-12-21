@@ -18,6 +18,9 @@
 
 db.sqlite3
 
+media/
+staticfiles/
+
 pyvenv.cfg
 
 

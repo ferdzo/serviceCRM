@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Service CRM</title>
+    <title>{% block title %}Service CRM{% endblock %}</title>
     <script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
@@ -12,6 +12,7 @@
     </style>
 </head>
 <body class="bg-gray-50 text-gray-900">
+    {% with url_name=request.resolver_match.url_name %}
     <nav class="bg-white shadow">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between h-16">
@@ -27,54 +28,84 @@
                         </a>
                         {% endif %}
                     </div>
-                    <div class="hidden sm:ml-6 sm:flex sm:space-x-8">
+                    <div class="hidden md:ml-6 md:flex md:space-x-6">
                         {% if user.is_authenticated %}
-                        <a href="{% url 'dashboard' %}" class="border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">
-                            <svg class="-ml-1 mr-2 h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <a href="{% url 'dashboard' %}" class="{% if url_name == 'dashboard' %}border-gray-900 text-gray-900{% else %}border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700{% endif %} inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">
+                            <svg class="-ml-1 mr-1.5 h-5 w-5 {% if url_name == 'dashboard' %}text-gray-700{% else %}text-gray-400{% endif %}" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
                             </svg>
                             Активни
                         </a>
-                        <a href="{% url 'done' %}" class="border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">
-                            <svg class="-ml-1 mr-2 h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <a href="{% url 'done' %}" class="{% if url_name == 'done' %}border-gray-900 text-gray-900{% else %}border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700{% endif %} inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">
+                            <svg class="-ml-1 mr-1.5 h-5 w-5 {% if url_name == 'done' %}text-gray-700{% else %}text-gray-400{% endif %}" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
                             </svg>
                             Архива
                         </a>
-                        <a href="{% url 'todo_list' %}" class="border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">
-                            <svg class="-ml-1 mr-2 h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <a href="{% url 'customer_list' %}" class="{% if url_name == 'customer_list' or url_name == 'customer_history' %}border-gray-900 text-gray-900{% else %}border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700{% endif %} inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">
+                            <svg class="-ml-1 mr-1.5 h-5 w-5 {% if url_name == 'customer_list' or url_name == 'customer_history' %}text-gray-700{% else %}text-gray-400{% endif %}" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                            </svg>
+                            Клиенти
+                        </a>
+                        <a href="{% url 'analytics' %}" class="{% if url_name == 'analytics' %}border-gray-900 text-gray-900{% else %}border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700{% endif %} inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">
+                            <svg class="-ml-1 mr-1.5 h-5 w-5 {% if url_name == 'analytics' %}text-gray-700{% else %}text-gray-400{% endif %}" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 002 2h2a2 2 0 002-2z" />
+                            </svg>
+                            Аналитика
+                        </a>
+                        <a href="{% url 'todo_list' %}" class="{% if url_name == 'todo_list' or url_name == 'todo_edit' %}border-gray-900 text-gray-900{% else %}border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700{% endif %} inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">
+                            <svg class="-ml-1 mr-1.5 h-5 w-5 {% if url_name == 'todo_list' or url_name == 'todo_edit' %}text-gray-700{% else %}text-gray-400{% endif %}" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
                             </svg>
                             Задачи
                         </a>
                         {% endif %}
-                        <a href="{% url 'track_ticket' %}" class="border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">
-                             <svg class="-ml-1 mr-2 h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <a href="{% url 'track_ticket' %}" class="{% if url_name == 'track_ticket' %}border-gray-900 text-gray-900{% else %}border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700{% endif %} inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">
+                             <svg class="-ml-1 mr-1.5 h-5 w-5 {% if url_name == 'track_ticket' %}text-gray-700{% else %}text-gray-400{% endif %}" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                             </svg>
                             Статус
                         </a>
                     </div>
                 </div>
-                <div class="flex items-center">
+                <div class="flex items-center gap-2">
                     {% if user.is_authenticated %}
-                    <a href="{% url 'insert' %}" class="hidden sm:flex bg-gray-900 text-white hover:bg-gray-800 px-4 py-2 rounded-md text-sm font-medium transition shadow-sm items-center">
-                        <svg class="-ml-1 mr-2 h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <form action="{% url 'global_search' %}" method="get" class="hidden lg:flex items-center">
+                        <div class="relative">
+                            <input
+                                type="search"
+                                name="q"
+                                value="{{ request.GET.q|default:'' }}"
+                                placeholder="Барај налог, клиент, тел..."
+                                aria-label="Глобално пребарување"
+                                class="w-56 rounded-md border-gray-300 pl-9 pr-3 py-1.5 text-sm shadow-sm focus:border-gray-900 focus:ring-gray-900"
+                            >
+                            <svg class="pointer-events-none absolute left-2.5 top-2 h-4 w-4 text-gray-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                            </svg>
+                        </div>
+                    </form>
+                    <a href="{% url 'insert' %}" class="hidden md:flex bg-gray-900 text-white hover:bg-gray-800 px-3.5 py-2 rounded-md text-sm font-medium transition shadow-sm items-center whitespace-nowrap">
+                        <svg class="-ml-0.5 mr-1.5 h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
                         </svg>
                         Нов Налог
                     </a>
-                    <div class="hidden sm:flex ml-3 items-center space-x-3">
-                         <span class="text-sm text-gray-500">{{ user.username }}</span>
-                         <a href="{% url 'logout' %}" class="text-gray-400 hover:text-gray-500">
-                            <svg class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                            </svg>
-                         </a>
+                    <div class="hidden md:flex ml-1 items-center space-x-2">
+                        <span class="text-sm text-gray-500">{{ user.username }}</span>
+                        <form action="{% url 'logout' %}" method="post" class="inline">
+                            {% csrf_token %}
+                            <button type="submit" title="Одјава" aria-label="Одјава" class="text-gray-400 hover:text-gray-600 p-1 rounded">
+                                <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                                </svg>
+                            </button>
+                        </form>
                     </div>
                     {% endif %}
                     <!-- Mobile menu button -->
-                    <button onclick="toggleMobileMenu()" class="sm:hidden ml-2 inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100">
+                    <button type="button" onclick="toggleMobileMenu()" aria-label="Мени" class="md:hidden ml-2 inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100">
                         <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path id="menuIcon" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
                             <path id="closeIcon" class="hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
@@ -83,22 +114,44 @@
                 </div>
             </div>
         </div>
-        
+
         <!-- Mobile menu -->
-        <div id="mobileMenu" class="hidden sm:hidden border-t border-gray-200">
+        <div id="mobileMenu" class="hidden md:hidden border-t border-gray-200">
+            {% if user.is_authenticated %}
+            <form action="{% url 'global_search' %}" method="get" class="px-4 py-3 border-b border-gray-200 bg-gray-50">
+                <div class="flex gap-2">
+                    <input
+                        type="search"
+                        name="q"
+                        value="{{ request.GET.q|default:'' }}"
+                        placeholder="Барај налог, клиент, тел..."
+                        class="flex-1 rounded-md border-gray-300 text-sm shadow-sm focus:border-gray-900 focus:ring-gray-900"
+                    >
+                    <button type="submit" class="px-3 py-2 bg-gray-900 text-white rounded-md text-sm font-medium">
+                        Барај
+                    </button>
+                </div>
+            </form>
+            {% endif %}
             <div class="pt-2 pb-3 space-y-1">
                 {% if user.is_authenticated %}
-                <a href="{% url 'dashboard' %}" class="bg-gray-50 border-l-4 border-gray-900 text-gray-900 block pl-3 pr-4 py-2 text-base font-medium">
+                <a href="{% url 'dashboard' %}" class="{% if url_name == 'dashboard' %}bg-gray-50 border-gray-900 text-gray-900{% else %}border-transparent text-gray-500 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-700{% endif %} block pl-3 pr-4 py-2 border-l-4 text-base font-medium">
                     Активни налози
                 </a>
-                <a href="{% url 'done' %}" class="border-transparent text-gray-500 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-700 block pl-3 pr-4 py-2 border-l-4 text-base font-medium">
+                <a href="{% url 'done' %}" class="{% if url_name == 'done' %}bg-gray-50 border-gray-900 text-gray-900{% else %}border-transparent text-gray-500 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-700{% endif %} block pl-3 pr-4 py-2 border-l-4 text-base font-medium">
                     Архива
                 </a>
-                <a href="{% url 'todo_list' %}" class="border-transparent text-gray-500 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-700 block pl-3 pr-4 py-2 border-l-4 text-base font-medium">
+                <a href="{% url 'customer_list' %}" class="{% if url_name == 'customer_list' or url_name == 'customer_history' %}bg-gray-50 border-gray-900 text-gray-900{% else %}border-transparent text-gray-500 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-700{% endif %} block pl-3 pr-4 py-2 border-l-4 text-base font-medium">
+                    Клиенти
+                </a>
+                <a href="{% url 'analytics' %}" class="{% if url_name == 'analytics' %}bg-gray-50 border-gray-900 text-gray-900{% else %}border-transparent text-gray-500 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-700{% endif %} block pl-3 pr-4 py-2 border-l-4 text-base font-medium">
+                    Аналитика
+                </a>
+                <a href="{% url 'todo_list' %}" class="{% if url_name == 'todo_list' or url_name == 'todo_edit' %}bg-gray-50 border-gray-900 text-gray-900{% else %}border-transparent text-gray-500 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-700{% endif %} block pl-3 pr-4 py-2 border-l-4 text-base font-medium">
                     Задачи
                 </a>
                 {% endif %}
-                <a href="{% url 'track_ticket' %}" class="border-transparent text-gray-500 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-700 block pl-3 pr-4 py-2 border-l-4 text-base font-medium">
+                <a href="{% url 'track_ticket' %}" class="{% if url_name == 'track_ticket' %}bg-gray-50 border-gray-900 text-gray-900{% else %}border-transparent text-gray-500 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-700{% endif %} block pl-3 pr-4 py-2 border-l-4 text-base font-medium">
                     Проверка на статус
                 </a>
             </div>
@@ -118,15 +171,19 @@
                     <a href="{% url 'insert' %}" class="block px-4 py-2 text-base font-medium text-gray-500 hover:text-gray-800 hover:bg-gray-100">
                         Нов налог
                     </a>
-                    <a href="{% url 'logout' %}" class="block px-4 py-2 text-base font-medium text-gray-500 hover:text-gray-800 hover:bg-gray-100">
-                        Одјава
-                    </a>
+                    <form action="{% url 'logout' %}" method="post">
+                        {% csrf_token %}
+                        <button type="submit" class="w-full text-left block px-4 py-2 text-base font-medium text-gray-500 hover:text-gray-800 hover:bg-gray-100">
+                            Одјава
+                        </button>
+                    </form>
                 </div>
             </div>
             {% endif %}
         </div>
     </nav>
-    
+    {% endwith %}
+
     <script>
         function toggleMobileMenu() {
             const menu = document.getElementById('mobileMenu');

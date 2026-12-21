@@ -1,17 +1,24 @@
 {% extends 'base.html' %}
 {% load crispy_forms_tags %}
-{% block title %}Уреди{% endblock %}
+{% block title %}Уреди налог #{{ object.id }}{% endblock %}
 {% block content %}
-<div class="bg-white shadow sm:rounded-lg mb-6">
+<div class="max-w-3xl mx-auto bg-white shadow sm:rounded-lg mb-6">
     <div class="px-4 py-5 sm:p-6">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-bold text-gray-900">Уреди налог #{{ object.id }} <span class="text-sm font-mono font-normal text-gray-500">({{ object.ticket_id }})</span></h3>
+            <a href="{% url 'nalog' ticket_id=object.ticket_id %}" class="text-sm text-gray-600 hover:text-gray-900">&larr; Назад</a>
+        </div>
         <form method="post">
             {% csrf_token %}
             {{ form|crispy }}
-            <div class="mt-5 flex space-x-3">
+            <div class="mt-5 flex flex-wrap gap-3">
                 <input type="submit" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-gray-900 hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 cursor-pointer" value="Ажурирај">
-                <input type="submit" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 cursor-pointer" value="Избриши" formaction="{% url 'delete' ticket_id=object.ticket_id %}">
+                <a href="{% url 'nalog' ticket_id=object.ticket_id %}" class="inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+                    Откажи
+                </a>
+                <input type="submit" onclick="return confirm('Дали сте сигурни дека сакате да го избришете овој налог?')" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 cursor-pointer sm:ml-auto" value="Избриши" formaction="{% url 'delete' ticket_id=object.ticket_id %}">
             </div>
         </form>
     </div>
 </div>
-{% endblock%}
+{% endblock %}

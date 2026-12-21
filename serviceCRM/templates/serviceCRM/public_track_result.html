@@ -35,7 +35,7 @@
                          Уред
                     </dt>
                     <dd class="mt-1 text-base text-gray-900 font-semibold sm:mt-0 sm:col-span-2">
-                        {{ ticket.name }}
+                        {{ ticket.get_device_type_display }}{% if ticket.brand %} ({{ ticket.brand }}){% endif %}
                     </dd>
                 </div>
 

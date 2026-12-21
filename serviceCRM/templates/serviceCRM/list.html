@@ -5,51 +5,60 @@
 {% block content %}
     <!-- Dashboard Stats -->
     <div class="grid grid-cols-1 gap-5 sm:grid-cols-3 mb-6">
-        <div class="bg-white overflow-hidden shadow rounded-lg">
+        <a href="{% url 'dashboard' %}" class="bg-white overflow-hidden shadow rounded-lg hover:ring-2 hover:ring-gray-300 transition block">
             <div class="px-4 py-5 sm:p-6">
                 <dt class="text-sm font-medium text-gray-500 truncate">Активни налози</dt>
                 <dd class="mt-1 text-3xl font-semibold text-gray-900">{{ stats_active }}</dd>
             </div>
-        </div>
-        <div class="bg-white overflow-hidden shadow rounded-lg">
+        </a>
+        <a href="{% url 'done' %}" class="bg-white overflow-hidden shadow rounded-lg hover:ring-2 hover:ring-gray-300 transition block">
             <div class="px-4 py-5 sm:p-6">
                 <dt class="text-sm font-medium text-gray-500 truncate">Завршени денес</dt>
                 <dd class="mt-1 text-3xl font-semibold text-gray-900">{{ stats_today_closed }}</dd>
             </div>
-        </div>
-        <div class="bg-white overflow-hidden shadow rounded-lg">
+        </a>
+        <a href="{% url 'dashboard' %}?status=READY" class="bg-white overflow-hidden shadow rounded-lg hover:ring-2 hover:ring-yellow-400 transition block">
             <div class="px-4 py-5 sm:p-6">
                 <dt class="text-sm font-medium text-gray-500 truncate">Спремни за подигање</dt>
                 <dd class="mt-1 text-3xl font-semibold text-yellow-600">{{ stats_ready }}</dd>
             </div>
-        </div>
+        </a>
     </div>
 
     <div class="bg-white shadow sm:rounded-lg mb-6">
         <div class="px-4 py-5 sm:p-6">
-            <h3 class="text-lg leading-6 font-medium text-gray-900 mb-4">Пребарај налози</h3>
-            <form method="get" class="space-y-4 md:space-y-0 md:grid md:grid-cols-12 md:gap-6 items-end">
-                <div class="md:col-span-3">
-                    {{ filter.form.start_date|as_crispy_field }}
-                </div>
-                <div class="md:col-span-3">
-                    {{ filter.form.end_date|as_crispy_field }}
-                </div>
-                <div class="md:col-span-4">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg leading-6 font-medium text-gray-900">Пребарај налози</h3>
+                {% if has_filters %}
+                <a href="{% url 'dashboard' %}" class="text-sm font-medium text-indigo-600 hover:text-indigo-800">Ресетирај филтри</a>
+                {% endif %}
+            </div>
+            <form method="get" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4 items-end">
+                <div class="lg:col-span-3">
                     {{ filter.form.search|as_crispy_field }}
                 </div>
-                <!-- Hidden done field if needed, or included in search/other filters -->
-                <div class="md:col-span-2">
-                    <button type="submit" class="w-full inline-flex justify-center items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-gray-900 hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500">
-                        <svg class="-ml-1 mr-2 h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                <div class="lg:col-span-2">
+                    {{ filter.form.status|as_crispy_field }}
+                </div>
+                <div class="lg:col-span-2">
+                    {{ filter.form.device_type|as_crispy_field }}
+                </div>
+                <div class="lg:col-span-2">
+                    {{ filter.form.start_date|as_crispy_field }}
+                </div>
+                <div class="lg:col-span-2">
+                    {{ filter.form.end_date|as_crispy_field }}
+                </div>
+                <div class="lg:col-span-1">
+                    <button type="submit" class="w-full inline-flex justify-center items-center px-3 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-gray-900 hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 mb-3">
+                        <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                             <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd" />
                         </svg>
-                        Пребарај
                     </button>
                 </div>
             </form>
         </div>
     </div>
-    
+
     {% render_table table %}
-{% endblock%}
+{% endblock %}
